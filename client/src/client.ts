@@ -78,12 +78,12 @@ export class LinkDaveClient extends EventEmitter {
 
     getPlayer(
         guildId: string,
-        options?: Omit<PlayerOptions, "guildId"> & { nodeId?: string; rtcRegion?: RtcRegion; }
+        options?: Omit<PlayerOptions, "guildId"> & { nodeId?: string; region?: RtcRegion | null; }
     ) {
         let player = this.#players.get(guildId);
         if (player) return player;
 
-        const node = this.#nodes.getPreferredNode(options?.nodeId, options?.rtcRegion);
+        const node = this.#nodes.getPreferredNode(options?.nodeId, options?.region || undefined);
         if (!node) {
             throw new Error(options?.nodeId
                 ? `Node "${options.nodeId}" is not available to create player`

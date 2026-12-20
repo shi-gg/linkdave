@@ -49,13 +49,13 @@ export class Nodes extends Map<string, Node> {
         }
     }
 
-    getBest(rtcRegion?: RtcRegion): Node | undefined {
-        const regionalNode = rtcRegion ? this.#findWithLeastPlayers(rtcRegion) : undefined;
+    getBest(region?: RtcRegion): Node | undefined {
+        const regionalNode = region ? this.#findWithLeastPlayers(region) : undefined;
         return regionalNode ?? this.#findWithLeastPlayers();
     }
 
-    getPreferredNode(nodeId?: string, rtcRegion?: RtcRegion): Node | undefined {
-        if (!nodeId) return this.getBest(rtcRegion);
+    getPreferredNode(nodeId?: string, region?: RtcRegion): Node | undefined {
+        if (!nodeId) return this.getBest(region);
 
         const node = this.get(nodeId);
         if (!node?.connected || node.draining) return undefined;
@@ -63,14 +63,14 @@ export class Nodes extends Map<string, Node> {
         return node;
     }
 
-    #findWithLeastPlayers(rtcRegion?: RtcRegion) {
+    #findWithLeastPlayers(region?: RtcRegion) {
         let bestNode: Node | undefined;
         let lowestCount = Infinity;
 
         for (const node of this.values()) {
             if (!node.connected || node.draining) continue;
 
-            if (rtcRegion && !node.regions.includes(rtcRegion)) continue;
+            if (region && !node.regions.includes(region)) continue;
 
             if (node.stats.players < lowestCount) {
                 lowestCount = node.stats.players;
