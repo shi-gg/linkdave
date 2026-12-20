@@ -1,6 +1,7 @@
 export * from "./client.js";
 export * from "./filters.js";
 export * from "./node.js";
+export * from "./nodes.js";
 export * from "./player.js";
 export * from "./queue.js";
 export * from "./rest.js";

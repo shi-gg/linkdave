@@ -4,6 +4,7 @@ import { RESTClient } from "./rest.js";
 import type {
     ClientMessage, Events,
     PlayPayload,
+    RtcRegion,
     SeekPayload,
     ServerMessage,
     StatsPayload,
@@ -24,6 +25,7 @@ export interface NodeOptions {
     autoReconnect?: boolean;
     reconnectDelay?: number;
     maxReconnectAttempts?: number;
+    regions?: readonly RtcRegion[];
 }
 
 export enum NodeState {
@@ -45,8 +47,9 @@ export interface Node {
 export class Node extends EventEmitter {
     readonly name: string;
     readonly url: string;
+    readonly regions: readonly RtcRegion[];
     readonly rest: RESTClient;
-    readonly #options: Required<Omit<NodeOptions, "name" | "url" | "password">> & { password: string | undefined; };
+    readonly #options: Required<Omit<NodeOptions, "name" | "url" | "password" | "regions">> & { password: string | undefined; };
 
     #ws: WebSocket | null = null;
     #sessionId: string | null = null;
@@ -59,6 +62,7 @@ export class Node extends EventEmitter {
         super();
         this.name = options.name;
         this.url = options.url;
+        this.regions = options.regions ?? [];
         this.rest = new RESTClient(options.url, options.password);
         this.#options = {
             autoReconnect: options.autoReconnect ?? true,
