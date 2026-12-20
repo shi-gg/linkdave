@@ -269,8 +269,8 @@ export class Player {
             d: {
                 guild_id: this.#guildId,
                 channel_id: channelId,
-                self_mute: channelId === null ? false : this.#selfMute,
-                self_deaf: channelId === null ? false : this.#selfDeaf
+                self_mute: channelId !== null && this.#selfMute,
+                self_deaf: channelId !== null && this.#selfDeaf
             }
         });
     }

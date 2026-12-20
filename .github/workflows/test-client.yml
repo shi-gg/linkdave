@@ -25,5 +25,5 @@ jobs:
             - run: bun run build
               working-directory: ./client
 
-            - run: bunx eslint . --no-fix
+            - run: bunx --bun eslint . --no-fix
               working-directory: ./client

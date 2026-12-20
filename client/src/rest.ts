@@ -33,9 +33,10 @@ export class RESTClient {
     }
 
     async #request(method: string, route: string, body?: unknown): Promise<void> {
-        const headers: Record<string, string> = {
-            "Content-Type": "application/json"
-        };
+        const headers = {
+            "Content-Type": "application/json",
+            Authorization: ""
+        } satisfies Record<string, string>;
 
         if (this.#password) {
             headers.Authorization = `Bearer ${this.#password}`;
