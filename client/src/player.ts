@@ -8,6 +8,7 @@ import type {
     FiltersPayload,
     MigrateReadyPayload,
     PlayerUpdatePayload,
+    RtcRegion,
     TrackEndPayload,
     TrackInfo,
     TrackStartPayload,
@@ -26,6 +27,7 @@ export interface PlayOptions {
 
 export interface PlayerOptions {
     voiceChannelId?: string;
+    region?: RtcRegion | null;
     selfMute?: boolean;
     selfDeaf?: boolean;
     inactivityTimeout?: number;
@@ -53,6 +55,7 @@ export class Player {
     readonly #guildId: string;
     readonly #queue: Queue;
     readonly #filters = new PlayerFilters();
+    readonly region: RtcRegion | undefined;
 
     #node: Node;
     #voiceChannelId: string | null = null;
@@ -73,6 +76,7 @@ export class Player {
         this.#guildId = guildId;
         this.#node = node;
         this.#queue = new Queue(this);
+        this.region = options?.region ?? undefined;
         this.#voiceChannelId = options?.voiceChannelId ?? null;
         this.#selfMute = options?.selfMute ?? false;
         this.#selfDeaf = options?.selfDeaf ?? true;

@@ -12,7 +12,6 @@ import type {
     MigrateReadyPayload,
     NodeDrainingPayload,
     PlayerUpdatePayload,
-    RtcRegion,
     TrackEndPayload,
     TrackStartPayload,
     VoiceConnectPayload,
@@ -78,12 +77,12 @@ export class LinkDaveClient extends EventEmitter {
 
     getPlayer(
         guildId: string,
-        options?: Omit<PlayerOptions, "guildId"> & { nodeId?: string; region?: RtcRegion | null; }
+        options?: Omit<PlayerOptions, "guildId"> & { nodeId?: string; }
     ) {
         let player = this.#players.get(guildId);
         if (player) return player;
 
-        const node = this.#nodes.getPreferredNode(options?.nodeId, options?.region || undefined);
+        const node = this.#nodes.getPreferredNode(options?.nodeId, options?.region ?? undefined);
         if (!node) {
             throw new Error(options?.nodeId
                 ? `Node "${options.nodeId}" is not available to create player`
@@ -251,7 +250,7 @@ export class LinkDaveClient extends EventEmitter {
         for (const player of this.#players.values()) {
             if (player.node !== node) continue;
 
-            const targetNode = this.#nodes.getBest();
+            const targetNode = this.#nodes.getBest(player.region);
             if (!targetNode) {
                 promises.push(player.destroy());
                 continue;
