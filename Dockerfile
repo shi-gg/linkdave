@@ -38,11 +38,10 @@ COPY --from=builder /opt/libs/lib/libopus.so.0      /usr/lib/
 COPY --from=builder /opt/libs/lib/libopusfile.so.0  /usr/lib/
 COPY --from=builder /opt/libs/lib/libogg.so.0       /usr/lib/
 
+USER nonroot
+EXPOSE 8080
+
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD ["/usr/local/bin/healthcheck"]
-
-USER nonroot
-
-EXPOSE 8080
 
 ENTRYPOINT ["/usr/local/bin/linkdave"]

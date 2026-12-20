@@ -55,20 +55,28 @@ export class LinkDaveClient extends EventEmitter {
     constructor(options: LinkDaveClientOptions) {
         super();
         this.#sendToShard = options.sendToShard;
-
-        this.#clientId = Buffer
-            .from(options.token.split(".")[0]!, "base64")
-            .toString();
-
-        if (!CLIENT_ID_REGEX.test(this.#clientId)) {
-            throw new Error("Invalid token provided: decoded client ID is not a valid snowflake.");
-        }
+        this.#clientId = this.#getClientId(options.token);
 
         if (options.nodes) {
             for (const nodeOpts of options.nodes) {
                 this.#nodes.add(nodeOpts);
             }
         }
+    }
+
+    #getClientId(token: string) {
+        const separator = token.indexOf(".");
+        const clientIdToken = separator === -1
+            ? token
+            : token.slice(0, separator);
+
+        const clientId = Buffer.from(clientIdToken, "base64").toString();
+
+        if (!CLIENT_ID_REGEX.test(clientId)) {
+            throw new Error("Invalid token provided: decoded client ID is not a valid snowflake.");
+        }
+
+        return clientId;
     }
 
     get nodes(): NodesCollection {
