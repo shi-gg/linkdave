@@ -33,6 +33,24 @@ export enum PlayerState {
     Connecting = "connecting"
 }
 
+/** Discord RTC region IDs, as returned by `GET /voice/regions`. */
+export const RTC_REGIONS = [
+    "brazil",
+    "hongkong",
+    "india",
+    "japan",
+    "rotterdam",
+    "singapore",
+    "southafrica",
+    "sydney",
+    "us-central",
+    "us-east",
+    "us-south",
+    "us-west"
+] as const;
+
+export type RtcRegion = (typeof RTC_REGIONS)[number];
+
 export enum Filter {
     /** Slows and lowers pitch (speed ×0.8, pitch ×0.8). */
     Vaporwave = 0,

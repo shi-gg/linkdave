@@ -2,7 +2,8 @@ import type { GatewayDispatchPayload, GatewayVoiceStateUpdate } from "discord-ap
 import { GatewayDispatchEvents } from "discord-api-types/v10";
 import { EventEmitter } from "node:events";
 
-import { Node, type NodeOptions } from "./node.js";
+import type { Node, NodeOptions } from "./node.js";
+import { Nodes, type NodesCollection } from "./nodes.js";
 import { Player, type PlayerOptions } from "./player.js";
 import type {
     ClosePayload,
@@ -44,7 +45,11 @@ export interface LinkDaveClient {
 export class LinkDaveClient extends EventEmitter {
     readonly #clientId: string;
     readonly #sendToShard: SendToShardFn;
-    readonly #nodes = new Map<string, Node>();
+    readonly #nodes = new Nodes({
+        setupNode: (node) => this.#setupNodeListeners(node),
+        onNodeAdd: (node) => this.emit(ManagerEventName.NodeAdd, { node }),
+        onNodeRemove: (node) => this.emit(ManagerEventName.NodeRemove, { node })
+    });
     readonly #players = new Map<string, Player>();
 
     constructor(options: LinkDaveClientOptions) {
@@ -61,87 +66,23 @@ export class LinkDaveClient extends EventEmitter {
 
         if (options.nodes) {
             for (const nodeOpts of options.nodes) {
-                this.addNode(nodeOpts);
+                this.#nodes.add(nodeOpts);
             }
         }
     }
 
-    addNode(options: NodeOptions) {
-        if (this.#nodes.has(options.name)) {
-            throw new Error(`Node "${options.name}" already exists`);
-        }
-
-        const node = new Node(options);
-        this.#setupNodeListeners(node);
-        this.#nodes.set(options.name, node);
-        this.emit(ManagerEventName.NodeAdd, { node });
-
-        return node;
-    }
-
-    removeNode(name: string) {
-        const node = this.#nodes.get(name);
-        if (!node) return false;
-
-        this.#nodes.delete(name);
-        node.disconnect();
-
-        this.emit(ManagerEventName.NodeRemove, { node });
-
-        return true;
-    }
-
-    get nodes(): ReadonlyMap<string, Node> {
+    get nodes(): NodesCollection {
         return this.#nodes;
     }
 
-    async connectAll() {
-        const promises = Array.from(this.#nodes.values(), (node) => node.connect());
-        await Promise.allSettled(promises);
-    }
-
-    disconnectAll() {
-        for (const node of this.#nodes.values()) {
-            node.disconnect();
-        }
-    }
-
-    getBestNode() {
-        let bestNode: Node | undefined;
-        let lowestCount = Infinity;
-
-        for (const node of this.#nodes.values()) {
-            if (!node.connected || node.draining) {
-                continue;
-            }
-
-            if (node.stats.players < lowestCount) {
-                lowestCount = node.stats.players;
-                bestNode = node;
-            }
-        }
-
-        return bestNode;
-    }
-
-    private getPreferredNode(nodeId?: string) {
-        if (!nodeId) {
-            return this.getBestNode();
-        }
-
-        const node = this.#nodes.get(nodeId);
-        if (!node || !node.connected || node.draining) {
-            return undefined;
-        }
-
-        return node;
-    }
-
-    getPlayer(guildId: string, options?: Omit<PlayerOptions, "guildId"> & { nodeId?: string; }) {
+    getPlayer(
+        guildId: string,
+        options?: Omit<PlayerOptions, "guildId"> & { nodeId?: string; }
+    ) {
         let player = this.#players.get(guildId);
         if (player) return player;
 
-        const node = this.getPreferredNode(options?.nodeId);
+        const node = this.#nodes.getPreferredNode(options?.nodeId, options?.region ?? undefined);
         if (!node) {
             throw new Error(options?.nodeId
                 ? `Node "${options.nodeId}" is not available to create player`
@@ -309,7 +250,7 @@ export class LinkDaveClient extends EventEmitter {
         for (const player of this.#players.values()) {
             if (player.node !== node) continue;
 
-            const targetNode = this.getBestNode();
+            const targetNode = this.#nodes.getBest(player.region);
             if (!targetNode) {
                 promises.push(player.destroy());
                 continue;

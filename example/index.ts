@@ -54,7 +54,7 @@ linkdave.on(EventName.Error, console.error);
 
 discord.on(Events.ClientReady, async () => {
     console.log(`Bot ready as ${discord.user?.tag}`);
-    await linkdave.connectAll();
+    await linkdave.nodes.connectAll();
 });
 
 discord.on(Events.MessageCreate, async (msg) => {
@@ -140,7 +140,7 @@ discord.on(Events.MessageCreate, async (msg) => {
             msg.reply(`\`\`\`${JSON.stringify(playerToJson(player))}\`\`\``)
             break;
         }
-        case "!kill": linkdave.removeNode(player.node.name); break;
+        case "!kill": linkdave.nodes.remove(player.node.name); break;
     }
 });
 
@@ -165,7 +165,7 @@ function playerToJson(player: Player) {
 }
 
 process.on("SIGINT", () => {
-    linkdave.disconnectAll();
+    linkdave.nodes.disconnectAll();
     discord.destroy();
     process.exit(0);
 });

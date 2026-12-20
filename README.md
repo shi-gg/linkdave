@@ -171,7 +171,7 @@ discord.on(Events.Raw, (packet) => linkdave.handleRaw(packet));
 
 // Connect to all configured nodes
 discord.on(Events.ClientReady, async () => {
-    await linkdave.connectAll();
+    await linkdave.nodes.connectAll();
     console.log("Ready!");
 });
 
@@ -184,6 +184,31 @@ await player.play("https://icepool.silvacast.com/GAYFM.mp3");
 
 discord.login(process.env.DISCORD_TOKEN);
 ```
+
+## Regional Node Routing
+Nodes can optionally be tagged with the Discord RTC regions they are preferred for. When creating a player, pass the voice channel's `rtcRegion` as `region` to pick a node in that region. Among matching nodes the one with the fewest players wins; if no node is tagged for the region, any available node is used.
+
+```ts
+import { LinkDaveClient } from "linkdave";
+
+const linkdave = new LinkDaveClient({
+    token: process.env.DISCORD_TOKEN,
+    nodes: [
+        { name: "us", url: "ws://us.linkdave:8080", regions: ["us-east", "us-central"] },
+        { name: "eu", url: "ws://eu.linkdave:8080", regions: ["rotterdam"] },
+        { name: "main", url: "ws://main.linkdave:8080" }
+    ],
+    sendToShard: (guildId, payload) => {
+        discord.guilds.cache.get(guildId)?.shard.send(payload);
+    }
+});
+
+const player = linkdave.getPlayer("GUILD_ID", {
+    region: "us-east" // region: channel.rtcRegion as RtcRegion
+});
+```
+
+`RTC_REGIONS` contains every valid region ID and `region` is its TypeScript type. Nodes are managed through `linkdave.nodes`: use `.add(options)`, `.remove(name)`, `.connectAll()`, `.disconnectAll()`, `.get("name")`, `.getPreferredNode(nodeId, rtcRegion)`, and `.getBest(rtcRegion)`.
 
 ## Seamless Node Migrations & Graceful Shutdown
 Linkdave is built for high availability. When a server node needs to shut down (e.g., for an update or maintenance), it can do so without dropping any active audio streams across your bots using **Graceful Migrations**.
