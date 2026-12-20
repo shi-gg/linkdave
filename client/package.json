@@ -20,15 +20,15 @@
         "dist"
     ],
     "scripts": {
-        "lint": "bunx eslint . --fix",
+        "lint": "bunx --bun eslint . --fix",
         "build": "rm -rf dist && tsc",
         "prepublishOnly": "cp ../README.md ./README.md"
     },
     "engines": {
-        "node": ">=24.0.0",
-        "bun": ">=1.4.2"
+        "node": ">=26.0.0",
+        "bun": ">=1.4.5"
     },
-    "packageManager": "bun@1.4.2",
+    "packageManager": "bun@1.4.5",
     "peerDependencies": {
         "discord-api-types": "^0.38.64"
     },
